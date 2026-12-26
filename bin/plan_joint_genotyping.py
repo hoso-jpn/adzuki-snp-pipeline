@@ -41,6 +41,25 @@ def bind_input_provenance(samples: list[dict], provenance_files: list[Path]) -> 
     return [{**row, **provenance[(row["sample_id"], row["read_group_id"])]} for row in samples]
 
 
+def read_host_memory_gib(meminfo: Path = Path("/proc/meminfo")) -> float | None:
+    """Physical memory from MemTotal; None when it cannot be read on this host."""
+    try:
+        text = meminfo.read_text()
+    except OSError:
+        return None
+    for line in text.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] == "MemTotal:":
+            try:
+                kib = int(fields[1])
+            except ValueError:
+                return None
+            if kib <= 0 or (len(fields) > 2 and fields[2] != "kB"):
+                return None
+            return kib / (1024 * 1024)
+    return None
+
+
 def digest(value: object) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
@@ -92,6 +111,8 @@ def build_plan(
     free_bytes: int,
     storage_multiplier: float = 6,
     review: dict | None = None,
+    resume: bool = False,
+    host_memory_gib: float | None = None,
 ) -> dict:
     if not samples or any(row.get("bytes", -1) < 0 or not row.get("sample_id") for row in samples):
         raise ValueError("invalid input-size summary")
@@ -162,16 +183,28 @@ def build_plan(
         reasons.append("non_diploid_real_reference_not_validated")
     if task_memory_gib * concurrency > memory_budget_gib:
         reasons.append("genotype_concurrency_exceeds_launch_memory_budget")
+    if host_memory_gib is not None and memory_budget_gib > host_memory_gib:
+        # The local executor would schedule more memory than physically exists.
+        reasons.append("launch_memory_budget_exceeds_host_memory")
     # The multiplier is an explicit planning assumption, not a measured upper bound.
     required_bytes = math.ceil(input_bytes * storage_multiplier)
+    advisories = []
     if required_bytes > free_bytes:
-        reasons.append("insufficient_snapshot_free_space")
+        # A fresh run must have room for the whole assumed footprint. On resume,
+        # work/ already holds earlier task outputs, so free space no longer
+        # measures what the remaining tasks need; report it without blocking.
+        if resume:
+            advisories.append("insufficient_snapshot_free_space")
+        else:
+            reasons.append("insufficient_snapshot_free_space")
     return {
         "schema_version": 1,
         "contract": "joint_execution_plan_v1",
         "status": "blocked" if reasons else "eligible_for_research_execution",
         "commercial_validation": "not_established",
         "blocking_reasons": reasons,
+        "advisories": advisories,
+        "storage_check": "advisory_on_resume" if resume else "enforced",
         "pipeline_git_commit": pipeline_sha,
         "reference_bundle_fingerprint": reference["fingerprint"],
         "sample_count": len(sample_ids),
@@ -182,6 +215,8 @@ def build_plan(
             "genotype_task_memory_gib": task_memory_gib,
             "max_concurrency": concurrency,
             "launch_memory_budget_gib": memory_budget_gib,
+            "host_memory_gib": host_memory_gib,
+            "host_memory_check": "enforced" if host_memory_gib is not None else "unavailable",
             "heap_fraction": 0.8,
             "interval_count": len(intervals),
             "interval_count_limit": MAX_INTERVALS,
@@ -216,6 +251,17 @@ def main() -> int:
     parser.add_argument("--memory-budget-gib", type=float, default=110)
     parser.add_argument("--output-free-bytes", type=int, required=True)
     parser.add_argument("--review", type=Path)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Nextflow -resume: free space is recorded as advisory instead of blocking.",
+    )
+    parser.add_argument(
+        "--meminfo",
+        type=Path,
+        default=Path("/proc/meminfo"),
+        help="MemTotal source compared with the launch memory budget when readable.",
+    )
     parser.add_argument("--input-provenance", type=Path, nargs="+", required=True)
     parser.add_argument("--require-eligible", action="store_true")
     args = parser.parse_args()
@@ -240,6 +286,8 @@ def main() -> int:
             memory_budget_gib=args.memory_budget_gib,
             free_bytes=min(shutil.disk_usage(".").free, args.output_free_bytes),
             review=json.loads(args.review.read_text()) if args.review else None,
+            resume=args.resume,
+            host_memory_gib=read_host_memory_gib(args.meminfo),
         )
         args.output.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n")
         args.intervals.write_text(

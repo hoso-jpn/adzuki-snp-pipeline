@@ -2418,6 +2418,9 @@ nextflow_pipeline {
             assert plan.commercial_validation == 'not_established'
             assert plan.review_template.input_binding == 'measured_FASTQ_SHA256_and_read_group_metadata'
             assert plan.review_template.input_summary_sha256 == plan.input_summary_sha256
+            assert plan.storage_check == 'enforced'
+            assert plan.resources.launch_memory_budget_gib == 6
+            assert plan.resources.max_concurrency == 1
             assert plan.review_template.reference_bundle_fingerprint == plan.reference_bundle_fingerprint
         }
     }

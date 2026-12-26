@@ -17,7 +17,7 @@ from manifest_utils import sha256_file
 
 def snapshot(root: Path) -> dict:
     root = root.resolve(strict=True)
-    files, tasks = [], 0
+    files, links, tasks = [], [], 0
     for exit_file in sorted(root.glob("*/*/.exitcode")):
         if not exit_file.parent.resolve().is_relative_to(root):
             raise ValueError("task directory resolves outside work-dir")
@@ -26,19 +26,19 @@ def snapshot(root: Path) -> dict:
         task = exit_file.parent
         tasks += 1
         for directory, subdirs, names in os.walk(task, followlinks=False):
-            subdirs[:] = sorted(
-                name
-                for name in subdirs
-                if not (Path(directory) == task and name.startswith("."))
-                and not (Path(directory) / name).is_symlink()
-            )
+            top = Path(directory) == task
+            subdirs[:] = sorted(name for name in subdirs if not (top and name.startswith(".")))
+            # Nested symlinks (to files or directories) belong to a cached output
+            # directory; record them, unhashed and unfollowed, so verify can tell
+            # them from members added later. Top-level ones are staged inputs.
+            for name in sorted(names + [n for n in subdirs if (Path(directory) / n).is_symlink()]):
+                path = Path(directory) / name
+                if not top and path.is_symlink():
+                    links.append({"path": str(path.relative_to(root)), "target": os.readlink(path)})
+            subdirs[:] = [name for name in subdirs if not (Path(directory) / name).is_symlink()]
             for name in sorted(names):
                 path = Path(directory) / name
-                if (
-                    (Path(directory) == task and name.startswith("."))
-                    or path.is_symlink()
-                    or not path.is_file()
-                ):
+                if (top and name.startswith(".")) or path.is_symlink() or not path.is_file():
                     continue
                 files.append(
                     {
@@ -52,6 +52,7 @@ def snapshot(root: Path) -> dict:
         "contract": "stopped_local_cache_v1",
         "successful_tasks": tasks,
         "files": files,
+        "symlinks": links,
     }
 
 
@@ -88,6 +89,24 @@ def verify(root: Path, manifest: dict) -> list[dict]:
         else:
             continue
         issues.append({"path": str(relative), "reason": reason})
+    # Inventories written before nested symlinks were recorded have no key.
+    for row in manifest.get("symlinks", []):
+        relative = Path(row["path"])
+        if (
+            relative.is_absolute()
+            or ".." in relative.parts
+            or len(relative.parts) < 4
+            or str(relative) in seen
+        ):
+            raise ValueError("unsafe or duplicate cache inventory symlink path")
+        seen.add(str(relative))
+        task_paths.add(Path(*relative.parts[:2]))
+        path = root / relative
+        if not path.is_symlink() and not path.exists():
+            # Like other nested members, loss inside a directory output blocks.
+            issues.append({"path": str(relative), "reason": "missing_directory_member"})
+        elif not path.is_symlink() or os.readlink(path) != row["target"]:
+            issues.append({"path": str(relative), "reason": "changed"})
     # A new GenomicsDB fragment can change a cached directory just as a
     # modified/deleted one can. Verify membership without hashing every large
     # cached output a second time. Unrelated tasks are outside this inventory.

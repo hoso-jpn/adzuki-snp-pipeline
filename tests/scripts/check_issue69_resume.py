@@ -33,6 +33,30 @@ def payload(directory: Path) -> dict:
     return result
 
 
+def trace_rows(trace: Path) -> list[dict]:
+    with trace.open() as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def task_name_for_directory(trace: Path, task_directory: Path) -> str:
+    """Name of the trace row whose abbreviated hash is this work/<ab>/<hash> dir."""
+    abbreviated = f"{task_directory.parent.name}/{task_directory.name}"
+    names = {
+        row["name"]
+        for row in trace_rows(trace)
+        if row.get("hash") and abbreviated.startswith(row["hash"])
+    }
+    if len(names) != 1:
+        raise ValueError("could not bind the mutated cache directory to one traced task")
+    return names.pop()
+
+
+def reexecuted_in_trace(trace: Path, task_name: str) -> bool:
+    """True only when this invocation ran the task anew rather than reusing cache."""
+    rows = [row for row in trace_rows(trace) if row.get("name") == task_name]
+    return bool(rows) and all(row.get("status") == "COMPLETED" for row in rows)
+
+
 def run_pipeline(
     base: Path, name: str, samples: Path, failure_config: Path | None = None, resume: bool = False
 ) -> tuple[int, float, Path]:
@@ -117,12 +141,12 @@ def main() -> int:
     code, resume_time, trace = run_pipeline(base, "interrupted", samples, resume=True)
     if code or payload(launch / "results") != payload(base / "baseline/results"):
         parser.exit(1, "resume failed or changed biological payload\n")
-    with trace.open() as handle:
-        cached = sum(
-            row.get("status") == "CACHED" for row in csv.DictReader(handle, delimiter="\t")
-        )
+    cached = sum(row.get("status") == "CACHED" for row in trace_rows(trace))
     if cached == 0:
         parser.exit(1, "resume did not exercise a cached task\n")
+    resumed_plan = json.loads((launch / "results/provenance/cohort.joint_plan.json").read_text())
+    if resumed_plan.get("storage_check") != "advisory_on_resume":
+        parser.exit(1, "resume plan did not record the free-space check as advisory\n")
     inventory = snapshot(launch / "work")
     candidates = [
         row
@@ -134,6 +158,14 @@ def main() -> int:
     target = launch / "work" / candidates[0]["path"]
     if target.is_symlink() or not target.resolve().is_relative_to(base):
         parser.exit(1, "cache mutation target escaped the isolated test directory\n")
+    # The previous invocation's trace names the task that owns this output, so
+    # the missing-output check below can require that task, not just results/.
+    try:
+        removed_task = task_name_for_directory(trace, target.parent)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
+    if "BUILD_GS_PANEL" not in removed_task:
+        parser.exit(1, "mutated cache output is not owned by BUILD_GS_PANEL\n")
     with target.open("r+b") as handle:
         first = handle.read(1)
         handle.seek(0)
@@ -143,9 +175,13 @@ def main() -> int:
     target.unlink()  # Only the just-created, isolated synthetic test cache file.
     if not any(row["reason"] == "missing" for row in verify(launch / "work", inventory)):
         parser.exit(1, "missing cache output was not detected\n")
-    code, missing_time, _ = run_pipeline(base, "interrupted", samples, resume=True)
+    code, missing_time, trace = run_pipeline(base, "interrupted", samples, resume=True)
     if code or payload(launch / "results") != payload(base / "baseline/results"):
         parser.exit(1, "missing-cache re-execution failed or changed biological payload\n")
+    # results/ still holds the copy published earlier, so payload equality alone
+    # cannot show re-execution. Require this invocation's trace to run the task.
+    if not reexecuted_in_trace(trace, removed_task):
+        parser.exit(1, "missing cache output was not re-executed in this invocation\n")
     plan_path = launch / "results/provenance/cohort.joint_plan.json"
     original_binding = json.loads(plan_path.read_text())["input_summary_sha256"]
     raw_input = sorted((base / "reads").glob("*.fastq.gz"))[0]
@@ -183,9 +219,11 @@ def main() -> int:
                 "scope": "bundled_synthetic_only",
                 "controlled_failure_exit": failed_code,
                 "cached_tasks_after_resume": cached,
+                "resume_storage_check": resumed_plan["storage_check"],
                 "biological_payload_equivalent": True,
                 "same_length_corruption_rejected": True,
                 "missing_output_reexecuted": True,
+                "missing_output_reexecuted_task": removed_task,
                 "same_size_mtime_changed_input_rebound_and_reexecuted": True,
                 "wall_seconds": {
                     "baseline": reference_time,

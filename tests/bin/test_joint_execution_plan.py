@@ -1,6 +1,7 @@
 import copy
 import gzip
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,7 @@ from plan_joint_genotyping import (  # noqa: E402
     bind_input_provenance,
     build_plan,
     make_intervals,
+    read_host_memory_gib,
 )
 from resume_cache_inventory import snapshot, verify  # noqa: E402
 
@@ -80,6 +82,76 @@ class JointPlanTests(unittest.TestCase):
         self.assertIn(
             "insufficient_snapshot_free_space", build_plan(**self.args)["blocking_reasons"]
         )
+
+    def test_fresh_run_enforces_storage_check(self):
+        self.args["free_bytes"] = 179
+        plan = build_plan(**self.args, resume=False)
+        self.assertEqual(plan["status"], "blocked")
+        self.assertEqual(plan["storage_check"], "enforced")
+        self.assertEqual(plan["advisories"], [])
+        self.assertEqual(plan["resources"]["free_bytes_snapshot"], 179)
+
+    def test_resume_records_free_space_without_blocking(self):
+        # After the first run filled work/, free space cannot meet the fresh
+        # 6x assumption again; a resume must not be stopped for that alone.
+        self.args["free_bytes"] = 179
+        plan = build_plan(**self.args, resume=True)
+        self.assertEqual(plan["status"], "eligible_for_research_execution")
+        self.assertNotIn("insufficient_snapshot_free_space", plan["blocking_reasons"])
+        self.assertEqual(plan["storage_check"], "advisory_on_resume")
+        self.assertEqual(plan["advisories"], ["insufficient_snapshot_free_space"])
+        self.assertEqual(plan["resources"]["free_bytes_snapshot"], 179)
+        self.assertEqual(plan["resources"]["retained_bytes_estimated"], 180)
+
+    def test_resume_keeps_every_other_blocking_reason(self):
+        self.args["free_bytes"] = 179
+        self.args["memory_budget_gib"] = 47
+        plan = build_plan(**self.args, resume=True)
+        self.assertEqual(
+            plan["blocking_reasons"], ["genotype_concurrency_exceeds_launch_memory_budget"]
+        )
+
+    def test_resume_with_sufficient_space_has_no_advisory(self):
+        plan = build_plan(**self.args, resume=True)
+        self.assertEqual(plan["advisories"], [])
+        self.assertEqual(plan["storage_check"], "advisory_on_resume")
+
+    def test_budget_above_host_memory_blocks(self):
+        plan = build_plan(**self.args, host_memory_gib=62.5)
+        self.assertIn("launch_memory_budget_exceeds_host_memory", plan["blocking_reasons"])
+        self.assertEqual(plan["resources"]["host_memory_gib"], 62.5)
+        self.assertEqual(plan["resources"]["host_memory_check"], "enforced")
+
+    def test_budget_within_host_memory_is_eligible(self):
+        plan = build_plan(**self.args, host_memory_gib=125.7)
+        self.assertEqual(plan["status"], "eligible_for_research_execution")
+
+    def test_unreadable_host_memory_is_recorded_not_assumed(self):
+        plan = build_plan(**self.args, host_memory_gib=None)
+        self.assertEqual(plan["resources"]["host_memory_check"], "unavailable")
+        self.assertIsNone(plan["resources"]["host_memory_gib"])
+
+    def test_meminfo_parsing_is_injectable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meminfo = Path(tmp) / "meminfo"
+            meminfo.write_text("MemFree:  1024 kB\nMemTotal:       65536000 kB\n")
+            self.assertAlmostEqual(read_host_memory_gib(meminfo), 65536000 / 1024**2)
+            meminfo.write_text("MemFree:  1024 kB\n")
+            self.assertIsNone(read_host_memory_gib(meminfo))
+            meminfo.write_text("MemTotal: lots kB\n")
+            self.assertIsNone(read_host_memory_gib(meminfo))
+            self.assertIsNone(read_host_memory_gib(Path(tmp) / "absent"))
+
+    def test_test_profile_restates_parse_time_scheduler_limits(self):
+        # executor.memory and maxForks are evaluated before profile params.
+        config = (Path(__file__).resolve().parents[2] / "conf/test.config").read_text()
+        budget = re.search(r"joint_launch_memory_gib\s*=\s*(\d+)", config).group(1)
+        concurrency = re.search(r"joint_max_concurrency\s*=\s*(\d+)", config).group(1)
+        executor = re.search(r"executor\s*\{[^}]*memory\s*=\s*'(\d+) GB'", config)
+        self.assertIsNotNone(executor)
+        self.assertEqual(executor.group(1), budget)
+        label = re.search(r"withLabel:\s*process_genotypegvcfs\s*\{([^}]*)\}", config).group(1)
+        self.assertEqual(re.search(r"maxForks\s*=\s*(\d+)", label).group(1), concurrency)
 
     def test_excessive_concurrency_blocks(self):
         self.args["memory_budget_gib"] = 47
@@ -241,6 +313,9 @@ class JointPlanTests(unittest.TestCase):
                 )
             )
             output = root / "plan.json"
+            # Do not depend on the test host's RAM for the default 110 GiB budget.
+            meminfo = root / "meminfo"
+            meminfo.write_text("MemTotal:       263000000 kB\n")
             command = [
                 sys.executable,
                 str(Path(__file__).resolve().parents[2] / "bin/plan_joint_genotyping.py"),
@@ -262,6 +337,8 @@ class JointPlanTests(unittest.TestCase):
                 str(output),
                 "--intervals",
                 str(root / "intervals.tsv"),
+                "--meminfo",
+                str(meminfo),
                 "--require-eligible",
             ]
             self.assertEqual(subprocess.run(command, capture_output=True).returncode, 2)
@@ -284,6 +361,100 @@ class JointPlanTests(unittest.TestCase):
                 json.loads(output.read_text())["input_summary_sha256"],
                 template["input_summary_sha256"],
             )
+
+
+class PlannerCliResourceTests(unittest.TestCase):
+    def run_cli(self, root, *extra, free_bytes="1"):
+        read1, read2 = root / "r1.gz", root / "r2.gz"
+        read1.write_bytes(b"AAA")
+        read2.write_bytes(b"CCC")
+        provenance = root / "reads.input_provenance.tsv"
+        provenance.write_text(
+            build_row(
+                rank=0,
+                sample_id="sample",
+                read_group_id="group",
+                library_id="library",
+                platform="ILLUMINA",
+                platform_unit="",
+                fastq_1=read1,
+                fastq_2=read2,
+            )
+            + "\n"
+        )
+        (root / "reference.fai").write_text("chr1\t41\n")
+        (root / "samples.jsonl").write_text(
+            json.dumps({"sample_id": "sample", "read_group_id": "group", "bytes": 6}) + "\n"
+        )
+        (root / "reference.json").write_text(
+            json.dumps(
+                {
+                    "fasta": {"sha256": SYNTHETIC_REFERENCE_SHA256},
+                    "fingerprint": "sha256:" + "b" * 64,
+                }
+            )
+        )
+        output = root / "plan.json"
+        command = [
+            sys.executable,
+            str(Path(__file__).resolve().parents[2] / "bin/plan_joint_genotyping.py"),
+            "--fai",
+            str(root / "reference.fai"),
+            "--samples",
+            str(root / "samples.jsonl"),
+            "--input-provenance",
+            str(provenance),
+            "--reference-manifest",
+            str(root / "reference.json"),
+            "--pipeline-sha",
+            "c" * 40,
+            "--ploidy",
+            "2",
+            "--memory-budget-gib",
+            "6",
+            "--task-memory-gib",
+            "4",
+            "--concurrency",
+            "1",
+            "--output-free-bytes",
+            free_bytes,
+            "--output",
+            str(output),
+            "--intervals",
+            str(root / "intervals.tsv"),
+            "--require-eligible",
+            *extra,
+        ]
+        result = subprocess.run(command, capture_output=True, text=True)
+        return result, json.loads(output.read_text())
+
+    def test_fresh_cli_blocks_and_resume_cli_records_advisory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            meminfo = root / "meminfo"
+            meminfo.write_text("MemTotal: 16000000 kB\n")
+            fresh, plan = self.run_cli(root, "--meminfo", str(meminfo))
+            self.assertEqual(fresh.returncode, 2)
+            self.assertIn("insufficient_snapshot_free_space", fresh.stderr)
+            self.assertEqual(plan["storage_check"], "enforced")
+            resumed, plan = self.run_cli(root, "--meminfo", str(meminfo), "--resume")
+            self.assertEqual(resumed.returncode, 0, resumed.stderr)
+            self.assertEqual(plan["storage_check"], "advisory_on_resume")
+            self.assertEqual(plan["advisories"], ["insufficient_snapshot_free_space"])
+            self.assertEqual(plan["resources"]["free_bytes_snapshot"], 1)
+
+    def test_cli_blocks_budget_above_injected_host_memory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            meminfo = root / "meminfo"
+            meminfo.write_text("MemTotal: 4000000 kB\n")  # About 3.8 GiB < 6 GiB budget.
+            result, plan = self.run_cli(root, "--meminfo", str(meminfo), free_bytes="1000000")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("launch_memory_budget_exceeds_host_memory", result.stderr)
+            self.assertEqual(plan["resources"]["host_memory_check"], "enforced")
+            meminfo.write_text("MemTotal: 16000000 kB\n")
+            result, plan = self.run_cli(root, "--meminfo", str(meminfo), free_bytes="1000000")
+            self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class SampleMapTests(unittest.TestCase):
@@ -393,6 +564,60 @@ class ResumeCacheTests(unittest.TestCase):
             inventory = snapshot(root)
             (database / "link").symlink_to(database / "fragment")
             self.assertEqual(verify(root, inventory)[0]["reason"], "unexpected_directory_member")
+
+    def test_symlink_recorded_inside_directory_output_verifies_cleanly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            task = root / "aa" / "task"
+            database = task / "interval.genomicsdb"
+            (database / "array").mkdir(parents=True)
+            (task / ".exitcode").write_text("0")
+            (database / "array" / "fragment").write_text("data")
+            (database / "latest").symlink_to("array/fragment")
+            (database / "current").symlink_to("array", target_is_directory=True)
+            (task / "staged_input.vcf").symlink_to(database / "array" / "fragment")
+            inventory = snapshot(root)
+            self.assertEqual(
+                inventory["symlinks"],
+                [
+                    {"path": "aa/task/interval.genomicsdb/current", "target": "array"},
+                    {"path": "aa/task/interval.genomicsdb/latest", "target": "array/fragment"},
+                ],
+            )
+            self.assertEqual(
+                [row["path"] for row in inventory["files"]],
+                ["aa/task/interval.genomicsdb/array/fragment"],
+            )
+            self.assertEqual(verify(root, inventory), [])
+            (database / "latest").unlink()
+            (database / "latest").symlink_to("elsewhere")
+            self.assertEqual(
+                verify(root, inventory),
+                [{"path": "aa/task/interval.genomicsdb/latest", "reason": "changed"}],
+            )
+            (database / "latest").unlink()
+            self.assertEqual(
+                verify(root, inventory),
+                [
+                    {
+                        "path": "aa/task/interval.genomicsdb/latest",
+                        "reason": "missing_directory_member",
+                    }
+                ],
+            )
+            (database / "latest").write_text("regular file replacing a link")
+            self.assertEqual(verify(root, inventory)[0]["reason"], "changed")
+
+    def test_inventory_without_symlink_key_still_verifies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            task = root / "aa" / "task"
+            task.mkdir(parents=True)
+            (task / ".exitcode").write_text("0")
+            (task / "cohort.vcf").write_text("data")
+            inventory = snapshot(root)
+            del inventory["symlinks"]
+            self.assertEqual(verify(root, inventory), [])
 
     def test_missing_directory_member_remains_blocked(self):
         with tempfile.TemporaryDirectory() as tmp:

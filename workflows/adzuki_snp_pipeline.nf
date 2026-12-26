@@ -416,7 +416,7 @@ workflow ADZUKI_SNP_PIPELINE {
     PLAN_JOINT_GENOTYPING(reference_fai_ch, input_size_summary_ch,
         HASH_INPUT_FASTQS.out.provenance.map { _meta, tsv -> tsv }.collect(),
         VALIDATE_REFERENCE_BUNDLE.out.manifest, run_git_commit, plan_review_ch,
-        outputFreeSpace(output_storage))
+        outputFreeSpace(output_storage), workflow.resume)
     plan_gate_ch = PLAN_JOINT_GENOTYPING.out.plan.map { plan ->
         def validated_plan = new groovy.json.JsonSlurper().parseText(plan.text)
         "${validated_plan.input_summary_sha256}:${validated_plan.reference_bundle_fingerprint}"

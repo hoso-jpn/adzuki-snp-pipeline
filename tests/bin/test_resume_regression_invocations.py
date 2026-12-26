@@ -46,5 +46,48 @@ class ResumeInvocationTests(unittest.TestCase):
             self.assertTrue(all(Path(name).is_file() for name in log_names))
 
 
+class MissingOutputReexecutionTests(unittest.TestCase):
+    HEADER = "task_id\thash\tname\tstatus\n"
+    PANEL = "ADZUKI_SNP_PIPELINE:BUILD_GS_PANEL (cohort)"
+
+    def write(self, path, rows):
+        path.write_text(self.HEADER + "".join("\t".join(row) + "\n" for row in rows))
+        return path
+
+    def test_removed_output_is_bound_to_its_task_by_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trace = self.write(
+                root / "resume-001.trace.txt",
+                [
+                    ("1", "3f/0a1b2c", "ADZUKI_SNP_PIPELINE:FASTP (s:g)", "CACHED"),
+                    ("2", "ab/cdef12", self.PANEL, "COMPLETED"),
+                ],
+            )
+            task = root / "work/ab/cdef1234567890abcdef1234567890"
+            self.assertEqual(resume_regression.task_name_for_directory(trace, task), self.PANEL)
+            with self.assertRaises(ValueError):
+                resume_regression.task_name_for_directory(trace, root / "work/ff/000000")
+
+    def test_cached_task_is_not_counted_as_reexecuted(self):
+        # The published results/ copy survives deletion of the work output, so
+        # only the invocation's own trace can show that the task really ran.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cached = self.write(
+                root / "resume-002.trace.txt", [("2", "ab/cdef12", self.PANEL, "CACHED")]
+            )
+            self.assertFalse(resume_regression.reexecuted_in_trace(cached, self.PANEL))
+            absent = self.write(
+                root / "resume-003.trace.txt",
+                [("1", "3f/0a1b2c", "ADZUKI_SNP_PIPELINE:FASTP (s:g)", "CACHED")],
+            )
+            self.assertFalse(resume_regression.reexecuted_in_trace(absent, self.PANEL))
+            rerun = self.write(
+                root / "resume-004.trace.txt", [("9", "77/aa00bb", self.PANEL, "COMPLETED")]
+            )
+            self.assertTrue(resume_regression.reexecuted_in_trace(rerun, self.PANEL))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -21,5 +21,10 @@
 - Header-validated sample-name-map and reference-ordered window strategy enter the DAG.
 - Research execution plan, explicit resource scope, stopped-cache integrity tooling,
   and synthetic failure/resume regressions are added.
+- On `-resume` the free-space shortfall is recorded as advisory
+  (`storage_check: advisory_on_resume`) rather than blocking; a fresh run still blocks.
+- The plan blocks a launch memory budget above host `MemTotal`. Pass `joint_*`
+  resource params on the CLI or via `-params-file`; profiles that change them must
+  restate `executor.memory` and `maxForks` (as `conf/test.config` does).
 - New-profile 51-sample real replay and commercial SLA remain unestablished;
   327-sample NO-GO is unchanged. Earlier #45 measurements are not relabeled.

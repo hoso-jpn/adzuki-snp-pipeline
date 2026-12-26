@@ -45,7 +45,18 @@ Defaults are `joint_interval_size_bp=20000000`,
 `joint_genotype_memory_gib=16`, `joint_max_concurrency=3`, and
 `joint_launch_memory_gib=110`. The last value also bounds the local executor's
 scheduled memory. Set it for the actual host; it does not reserve RAM against
-unrelated applications. The 20 Mb value is a maximum window span, not a safety
+unrelated applications. The planner reads `MemTotal` from `/proc/meminfo` when
+it is readable and blocks with `launch_memory_budget_exceeds_host_memory` when
+the budget exceeds physical memory; the plan records `host_memory_gib` and
+`host_memory_check` (`enforced`, or `unavailable` when it could not be read).
+
+Give `joint_launch_memory_gib` and `joint_max_concurrency` on the command line
+(`--joint_launch_memory_gib 60`) or in a `-params-file`. `executor.memory` and
+the GenotypeGVCFs `maxForks` are derived from them while `nextflow.config` is
+parsed, before any profile's `params` are assigned, so setting these params
+only inside a profile or a `-c` config leaves the scheduler on the defaults
+while the plan records the profile's values. A profile that changes them must
+restate `executor.memory` and `maxForks` itself, as `conf/test.config` does. The 20 Mb value is a maximum window span, not a safety
 guarantee across cohorts. Higher variant density can require smaller windows.
 Plans above 10,000 intervals are rejected before allocating the interval list;
 this is an operational planning limit, not a measured capacity endorsement.
@@ -53,6 +64,14 @@ this is an operational planning limit, not a measured capacity endorsement.
 Storage uses observed input bytes and a clearly labeled **6x planning
 assumption**, compared with free space on both the task and output filesystem.
 It is not a proven upper bound and does not replace monitoring during the run.
+On a fresh run a shortfall blocks (`"storage_check": "enforced"`). On
+`-resume` the planner runs again, but `work/` already holds earlier outputs,
+so the same free-space demand would stop every resume of a large run. A resume
+therefore records `"storage_check": "advisory_on_resume"`, the measured
+`free_bytes_snapshot`, and `insufficient_snapshot_free_space` under
+`advisories` instead of `blocking_reasons`; all other gates still block.
+Nextflow reports `-resume` even when the work directory is empty, so do not
+pass `-resume` to a first launch to bypass the fresh-run storage check.
 The profile currently targets local filesystems and a local executor. Remote
 object-store capacity and multi-host scheduling require separate support.
 
@@ -84,7 +103,9 @@ intermediates. No automatic cleanup is added by this change.
 
 After Nextflow has stopped, before files can be changed, inventory successful
 tasks' regular output files (input symlinks and task-root hidden command files
-excluded; nested hidden database files are included):
+excluded; nested hidden database files are included). Symlinks inside output
+directories are recorded by link target, not followed or hashed, so `verify`
+accepts them unchanged and reports a changed or removed link:
 
 ```
 python bin/resume_cache_inventory.py snapshot --work-dir /run/work --inventory /run/cache.json
@@ -109,7 +130,9 @@ private with the run; they are operational artifacts, not public fixtures.
 The bounded synthetic regression performs a controlled failure at GS matrix
 generation, verifies stopped cache, resumes and checks biological equivalence,
 then detects a same-length corrupted cache file, removes that one disposable
-test output and confirms missing-output re-execution. It also changes the gzip
+test output and confirms missing-output re-execution from that invocation's
+trace: the owning `BUILD_GS_PANEL` task must be `COMPLETED`, not `CACHED`,
+because `results/` still holds the earlier published copy. It also changes the gzip
 header of an isolated input copy while preserving size and filesystem mtime,
 then requires a new input binding, non-cached preprocessing, and unchanged
 biological output. No repository or real input is mutated. It refuses a non-empty
