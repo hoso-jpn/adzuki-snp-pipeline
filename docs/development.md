@@ -51,6 +51,6 @@ GitHub Actionsはmainへのpushと、base branchを問わず全pull requestで�
 
 ## データ取扱いポリシー
 
-この公開repositoryには公開データ由来のsanitized evidence、synthetic/re-distributable fixtures、code/config/docsのみを置きます。顧客データ、前職由来の非公開データ、生FASTQ/BAM/gVCF/VCF、credential、private infrastructure情報はcommitしません。
+この公開repositoryには公開データ由来のsanitized evidence、synthetic/re-distributable fixtures、code/config/docsのみを置きます。外部から提供された非公開データ、前職由来の非公開データ、生FASTQ/BAM/gVCF/VCF、credential、private infrastructure情報はcommitしません。
 
-実際の受託案件におけるtransfer / retention / deletion / external AI service non-disclosureの前提は[`customer_data_handling.md`](customer_data_handling.md)に記載しています。
+外部から提供された非公開データを解析する場合のtransfer / retention / deletion / external AI service non-disclosureの前提は[`external_data_handling.md`](external_data_handling.md)に記載しています。

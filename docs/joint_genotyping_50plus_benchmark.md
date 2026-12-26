@@ -9,7 +9,7 @@ sample数scaling補助測定、327検体resource envelopeとGateは末尾の日�
 - 公開データ由来の51検体以上のgVCFを使い、`genomicsdb_batch_size=50`の実batchingを発生させる。
 - 全gVCFは同じreference、GATK、pipeline SHA、ploidy、HaplotypeCaller条件で生成されたものに限る。
 - 全327 FASTQの再処理は前提にしない。再利用可能なpublic artifactを優先し、同一lineageの51 gVCFを確保する。
-- 異なるlineageのgVCF混在、customer/private data、327-sample full E2Eは対象外。
+- 異なるlineageのgVCF混在、外部から提供された非公開データ、327-sample full E2Eは対象外。
 
 ## Preparation gate
 

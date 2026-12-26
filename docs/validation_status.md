@@ -116,4 +116,4 @@ release scopeとvalidation notesのreview可能な正本は[`releases/v0.2.0.md`
 
 #44（GS matrix streaming）、#43（FILTER QC streaming）、#45（51検体Joint Genotyping benchmark）、#46（annotation感度）は完了済みです。過去の実測は各documentに保持しています。
 
-事業化follow-upは#68（FASTA/prebuilt bundle検証）と#69（実行DAGへの採用戦略・資源plan・再開検証）です。#69のrun planは20検体E2Eと51検体targeted benchmarkを区別し、327検体NO-GOを維持します。新profileの実データ51検体replay・受託SLAは未確立です。詳しくは[`joint_execution_profile.md`](joint_execution_profile.md)を参照してください。
+後続の実装は#68（FASTA/prebuilt bundle検証）と#69（実行DAGへの採用戦略・資源plan・再開検証）です。#69のrun planは20検体E2Eと51検体targeted benchmarkを区別し、327検体NO-GOを維持します。新profileの実データ51検体replayと、資源・所要時間の保証は未確立です。詳しくは[`joint_execution_profile.md`](joint_execution_profile.md)を参照してください。

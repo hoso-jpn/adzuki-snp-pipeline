@@ -21,7 +21,7 @@
   policyは変更していません。実行契約・検証内容・既知の制約は
   [`../docker_host_user_execution.md`](../docker_host_user_execution.md)を参照してください。
   既に存在するroot所有artifactの回収はこの変更の対象外です。(Issue #51)
-# Commercialization follow-up (#68 / #69)
+## Joint Genotyping execution follow-up (#68 / #69)
 
 - Reference FASTA/FAI/M5 and controlled BWA index bundle validation gates mapping.
 - Header-validated sample-name-map and reference-ordered window strategy enter the DAG.
@@ -32,7 +32,7 @@
 - The plan blocks a launch memory budget above host `MemTotal`. Pass `joint_*`
   resource params on the CLI or via `-params-file`; profiles that change them must
   restate `executor.memory` and `maxForks` (as `conf/test.config` does).
-- New-profile 51-sample real replay and commercial SLA remain unestablished;
+- New-profile 51-sample real replay and any service-level guarantee remain unestablished;
   327-sample NO-GO is unchanged. Earlier #45 measurements are not relabeled.
 
 ## Repository rename
