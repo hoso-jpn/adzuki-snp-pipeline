@@ -22,7 +22,8 @@ nf-test test <.github/workflows/test.yml に列挙された .nf.test ファイ�
 - ruff の対象パスは `.github/workflows/lint.yml` と同じ6つ。docs/development.md の例より広いので、CIの方に合わせる。
 - nf-test は CI では列挙したファイルのみを `--ci` で実行する。ファイルを追加したら workflow の列挙も更新する。
 - CIはほかに `tests/scripts/check_issue45_generation.py`・`check_issue45_benchmark.py`（nf-test job）と
-  `tests/scripts/check_issue69_resume.py`（resume-regression job）を実行する。引数は test.yml を参照。
+  `tests/scripts/check_issue69_resume.py`（resume-regression job）、`tests/scripts/check_apptainer_profile.py`（nf-test job、`nextflow config`で
+  apptainer/singularity profileの解決結果を確認）を実行する。引数は test.yml を参照。
 - パイプライン実行時は run provenance manifest のため、git checkout 上の clean な working tree
   （未commitの変更・untrackedファイルなし）が必要。`main.nf` のチェックで解析前に停止する。
 

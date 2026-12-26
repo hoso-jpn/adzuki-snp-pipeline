@@ -5,6 +5,12 @@
 
 ## Runtime behaviour
 
+- `-profile apptainer` / `-profile singularity`を追加しました。container指定はDockerと同じ
+  digest固定のregistry参照のままで、run manifest・GS panel manifestのcontainer identityも
+  変わりません。`bin/apptainer_images.py`でpin済みimageからSIF cacheを作り（`build`）、
+  ネットワークなしでそろっていることを確認できます（`verify`）。実際のApptainerでの
+  `-profile test,apptainer`の通し実行は未確認です。手順は
+  [`../apptainer.md`](../apptainer.md)を参照してください。(Issue #75)
 - Docker実行のcontainer taskが、container内rootではなく起動したhost user
   (`-u $(id -u):$(id -g)`) として実行されるようになりました。work directoryへ書かれる
   fileが実行ユーザー所有になり、失敗runや`.nf-test`作業データを通常権限で回収できます。

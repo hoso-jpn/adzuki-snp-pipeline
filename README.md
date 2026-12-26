@@ -34,7 +34,7 @@ synthetic fixtureでのtest run:
 NXF_VER=26.04.6 nextflow run . -profile test,docker
 ```
 
-Apple Siliconでは`-profile test,docker_amd64`を使います（functional test用で、performance benchmark用ではありません）。
+Apple Siliconでは`-profile test,docker_amd64`を使います（functional test用で、performance benchmark用ではありません）。Dockerを使えないHPCやネットワークのない計算機向けに`-profile apptainer` / `-profile singularity`があり、digest固定imageからSIF cacheを作る手順は[`docs/apptainer.md`](docs/apptainer.md)です（実際のApptainerでの通し実行は未確認）。
 
 自分のデータで実行する場合は、samplesheet（`--input`）とreference bundleを指定します。reference設定は[`conf/references/longxiaodou4.config.example`](conf/references/longxiaodou4.config.example)を参考にしてください。
 
