@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the reproducibility manifest for a GS panel run.
 
-Mirrors the *shape* of the sibling `genomic-prediction-resnet-hybrid`
+Mirrors the *shape* of the sibling `crop-genomic-selection`
 repository's own `run_manifest.py` (schema_version, a sortable run_id,
 deterministic canonical JSON, filename-only checksums, atomic writes)
 without depending on that repository's code -- a bioinformatics

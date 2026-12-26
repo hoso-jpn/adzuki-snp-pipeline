@@ -6,7 +6,7 @@ keep an independent `bcftools query` cross-check meaningful) and emits,
 from a single pass over the file:
 
 - a genotype dosage matrix (variant rows x sample columns, matching the
-  on-disk convention of the sibling `genomic-prediction-resnet-hybrid`
+  on-disk convention of the sibling `crop-genomic-selection`
   repository's own SoyNAM genotype loader, which reads a marker-rows x
   sample-columns TSV and transposes it after loading -- see
   `docs/gs_panel_data_contract.md` for the full reasoning);

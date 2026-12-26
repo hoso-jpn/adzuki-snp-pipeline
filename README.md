@@ -1,10 +1,19 @@
-# adzuki-snp-pipeline
+# crop-variant-pipeline
 
-公開WGSデータからアズキ（*Vigna angularis*）のコホートvariantとgenomic selection（GS）向けSNP dosage matrixを生成する、Nextflow DSL2ベースの研究開発パイプラインです。
+公開WGSデータから二倍体作物のコホートvariantとgenomic selection（GS）向けSNP dosage matrixを生成する、Nextflow DSL2ベースの研究開発パイプラインです。現在の検証済みの実例はアズキ（*Vigna angularis*）です。
 
-現在の`main`は、paired-end FASTQのQC・trimmingからBWA-MEM2 mapping、duplicate marking、GATK HaplotypeCaller gVCF、GenomicsDBImport / GenotypeGVCFsによるJoint Genotyping、hard filtering、variant QC、GS panel、MultiQCまでを一つの実行可能workflowとして実装しています。synthetic fixtureでCIを自動化し、公開WGSでは5→10→20検体までend-to-end実行しています。
+現在の`main`は、paired-end FASTQのQC・trimmingからBWA-MEM2 mapping、duplicate marking、GATK HaplotypeCaller gVCF、GenomicsDBImport / GenotypeGVCFsによるJoint Genotyping、hard filtering、variant QC、GS panel、MultiQCまでを一つの実行可能workflowとして実装しています。synthetic fixtureでCIを自動化し、アズキの公開WGSでは5→10→20検体までend-to-end実行しています。
 
 > **位置づけ**: 実験的な植物ゲノミクス研究リポジトリです。20検体までの実データ動作は確認していますが、327検体scale、本番SLA、variant call精度の優位性、hard-filter閾値の生物学的最適性を保証するものではありません。
+
+> **名称変更**: このrepositoryは旧名`adzuki-snp-pipeline`から`crop-variant-pipeline`へ改名しました。旧URLはGitHubがredirectします。workflow file・process名・workflow identifier（`workflows/adzuki_snp_pipeline.nf`、`ADZUKI_SNP_PIPELINE`）は、`withName` selectorや既存run・`-resume`との互換性のため現時点では変更していません。
+
+## 対象作物と前提
+
+- **対象**: 二倍体作物。GS panelのgenotype encoding `diploid_additive_dosage_v1`は二倍体専用で、GS panelを有効にする場合は`--sample_ploidy`を`2`（既定値）にする必要があります。`sample_ploidy`が2以外で`enable_gs_panel`が有効な場合は起動前に拒否します。
+- **検証済みの実例**: アズキ（Longxiaodou 4 reference、公開WGS最大20検体のend-to-end実行）。設定例・benchmark・evidenceはアズキのものをそのまま保持しています。
+- **他の二倍体作物**: reference bundleとsamplesheetを差し替えれば同じworkflowを実行できる設計ですが、アズキ以外の作物での実データ検証は未実施です。hard-filter thresholdも作物・集団ごとの再評価が必要です。
+- **対象外**: 倍数体（polyploid）作物は現時点でscope外です。
 
 ## 現在の到達点
 
@@ -251,9 +260,9 @@ GitHub Actionsはmainへのpushと、base branchを問わず全pull requestで�
 
 ## Releases
 
-Versioned research releasesは[GitHub Releases](https://github.com/hoso-jpn/adzuki-snp-pipeline/releases)で公開します。`v0.2.0`のrelease scopeとvalidation notesのreview可能な正本は[`docs/releases/v0.2.0.md`](docs/releases/v0.2.0.md)です。
+Versioned research releasesは[GitHub Releases](https://github.com/hoso-jpn/crop-variant-pipeline/releases)で公開します。`v0.2.0`のrelease scopeとvalidation notesのreview可能な正本は[`docs/releases/v0.2.0.md`](docs/releases/v0.2.0.md)です。
 
-- [`v0.2.0`](https://github.com/hoso-jpn/adzuki-snp-pipeline/releases/tag/v0.2.0) — 最初の明示的なversioned research release。release対象commitは`dc87eb8fdba0294482fc5fdba991c2a34f1569e2`です。
+- [`v0.2.0`](https://github.com/hoso-jpn/crop-variant-pipeline/releases/tag/v0.2.0) — 最初の明示的なversioned research release。release対象commitは`dc87eb8fdba0294482fc5fdba991c2a34f1569e2`です。
 
 次のversionへ持ち越すrelease notes素材は[`docs/releases/unreleased.md`](docs/releases/unreleased.md)に記録します。
 
@@ -348,8 +357,8 @@ MAF / call-rate filtering、LD pruning、imputation、GS model trainingはこの
 
 ## 関連リポジトリ
 
-- [`adzuki-gwas-analysis`](https://github.com/hoso-jpn/adzuki-gwas-analysis) — 公開GWAS summary statisticsの解析
-- [`genomic-prediction-resnet-hybrid`](https://github.com/hoso-jpn/genomic-prediction-resnet-hybrid) — GBLUP / neural genomic prediction benchmark
+- [`crop-gwas-evidence`](https://github.com/hoso-jpn/crop-gwas-evidence)（旧`adzuki-gwas-analysis`） — 公開GWAS summary statisticsの解析
+- [`crop-genomic-selection`](https://github.com/hoso-jpn/crop-genomic-selection)（旧`genomic-prediction-resnet-hybrid`） — GBLUP / neural genomic prediction benchmark
 
 これらは現時点で自動化されたSNP→GWAS→GS end-to-end systemとして接続されていません。
 

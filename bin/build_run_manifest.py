@@ -966,7 +966,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
 
     parser = argparse.ArgumentParser(
         description="Build a whole-run reproducibility manifest for an "
-        "adzuki-snp-pipeline execution."
+        "crop-variant-pipeline execution."
     )
     parser.add_argument(
         "--mode",

@@ -2,7 +2,7 @@
 
 This document defines the data contract for the genomic selection (GS) SNP
 panel produced under `gs_panel/`. It exists so that a downstream consumer —
-today, potentially [`genomic-prediction-resnet-hybrid`](https://github.com/hoso-jpn/genomic-prediction-resnet-hybrid)
+today, potentially [`crop-genomic-selection`](https://github.com/hoso-jpn/crop-genomic-selection)
 — can read the panel without guessing at file formats, encodings, or what a
 given value does and does not mean.
 
@@ -31,7 +31,7 @@ itself, make no claim that:
 - the panel is ready for GS model training without further QC (MAF
   filtering, call-rate filtering, LD pruning, and imputation are all
   explicitly out of scope for this pipeline);
-- `genomic-prediction-resnet-hybrid` can currently read this panel. As of
+- `crop-genomic-selection` can currently read this panel. As of
   this writing that repository has no adzuki- or VCF-specific ingestion
   code at all; its only verified data path reads SoyNAM soybean genotype
   data in an unrelated gzip-TSV format (`soynam_data.py`). This document's
@@ -226,7 +226,7 @@ phased call regardless of its allele content — and has been corrected;
 phased hom-ref/het/hom-alt calls to the same dosage as their unphased
 equivalents.
 
-This is the **same** `-1`/`0`/`+1` scheme `genomic-prediction-resnet-hybrid`'s
+This is the **same** `-1`/`0`/`+1` scheme `crop-genomic-selection`'s
 own `soynam_data.py` already uses for its (unrelated) SoyNAM data
 (`GENOTYPE_ENCODING`), confirmed algebraically equivalent to a standard
 `0`/`1`/`2` additive allele-count dosage shifted by `-1`
@@ -458,7 +458,7 @@ order); each data row is one variant's `variant_key` (`CHROM:POS:REF:ALT`,
 computed from the post-split, post-classification record) followed by
 one dosage cell per sample.
 
-This on-disk shape matches `genomic-prediction-resnet-hybrid`'s own
+This on-disk shape matches `crop-genomic-selection`'s own
 `_load_genotype_frame` (`soynam_data.py`): that function reads a
 marker-rows-by-sample-columns TSV and only transposes it to
 sample-rows-by-marker-columns *after* loading, to build the in-memory
@@ -944,7 +944,7 @@ sample columns at all indicates a genuine anomaly upstream, not a valid
 
 ## Downstream compatibility
 
-| This pipeline | `genomic-prediction-resnet-hybrid` (SoyNAM path) |
+| This pipeline | `crop-genomic-selection` (SoyNAM path) |
 | --- | --- |
 | Dosage: `-1`/`0`/`+1`, `nan` for missing | Same (`GENOTYPE_ENCODING`) |
 | dtype: text tokens, float64 semantics | float64 (`FloatArray`) throughout |
@@ -952,7 +952,7 @@ sample columns at all indicates a genuine anomaly upstream, not a valid
 | Sample/variant metadata: separate files from the matrix | `SoynamDataset` separates `genotypes` / `family_ids`+`sample_names` / `marker_names` |
 | Manifest: schema-versioned JSON, run_id, checksums, atomic write | `run_manifest.py`: same shape, for GBLUP/ResNet run artifacts |
 
-As stated above, no code in `genomic-prediction-resnet-hybrid` currently
+As stated above, no code in `crop-genomic-selection` currently
 reads this panel — the table above documents convention alignment, not an
 existing integration. Adding an adzuki/VCF-panel loader to that
 repository is out of scope for this pipeline and is expected to be
