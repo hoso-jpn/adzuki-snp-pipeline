@@ -52,6 +52,8 @@ NXF_VER=26.04.6 \
   -profile test,docker_amd64
 ```
 
+Dockerを使えない計算機では`-profile test,apptainer`（SingularityCEは`test,singularity`）を使います。ネットワークのない計算機では、事前に`bin/apptainer_images.py build`でSIF cacheを作り、`NXF_OFFLINE=true NXF_APPTAINER_CACHEDIR=<cache>`を指定します。手順・imageとSIFの対応・検証状況は[`apptainer.md`](apptainer.md)です。
+
 container taskは`docker`/`docker_amd64`のどちらでも起動したhost user（`-u $(id -u):$(id -g)`）として実行され、work directoryとpublished artifactは実行ユーザー所有で生成されます。実行契約と既知の制約は[`docker_host_user_execution.md`](docker_host_user_execution.md)です。
 
 検体数・reference・memory budgetに応じたJoint Genotypingの実行計画、承認（`--joint_review_file`）、`-resume`時の検査は[`joint_execution_profile.md`](joint_execution_profile.md)を参照してください。
