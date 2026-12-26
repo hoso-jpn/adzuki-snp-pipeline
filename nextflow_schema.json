@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/hoso-jpn/adzuki-snp-pipeline/main/nextflow_schema.json",
-  "title": "adzuki-snp-pipeline parameters",
+  "$id": "https://raw.githubusercontent.com/hoso-jpn/crop-variant-pipeline/main/nextflow_schema.json",
+  "title": "crop-variant-pipeline parameters",
   "description": "Parameter contract for the adzuki SNP-calling pipeline",
   "type": "object",
   "properties": {

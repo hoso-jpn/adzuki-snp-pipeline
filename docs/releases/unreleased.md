@@ -28,3 +28,13 @@
   restate `executor.memory` and `maxForks` (as `conf/test.config` does).
 - New-profile 51-sample real replay and commercial SLA remain unestablished;
   327-sample NO-GO is unchanged. Earlier #45 measurements are not relabeled.
+
+## Repository rename
+
+- Repositoryを`adzuki-snp-pipeline`から`crop-variant-pipeline`へ改名しました。
+  `nextflow.config`の`manifest`（`name` / `homePage` / `description`）、`CITATION.cff`、
+  parameter / samplesheet schemaの`$id`と`title`を新名称へ更新しています。対象は
+  二倍体作物で、アズキは検証済みの実例です。workflow file・process名・workflow
+  identifier（`ADZUKI_SNP_PIPELINE`）、scientific semantics、schema、artifact naming、
+  thresholdは変更していません。`v0.2.0`は旧名称でreleaseされたため、その文書は
+  そのまま保持します。
