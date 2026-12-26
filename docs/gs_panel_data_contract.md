@@ -25,7 +25,7 @@ reaching the GS panel at all. This document, and the panel
 itself, make no claim that:
 
 - the configured hard-filter thresholds are appropriate for a real adzuki
-  bean cohort (see the main [README](../README.md#variant-calling-and-filtering-parameters)
+  bean cohort (see [usage.md](usage.md#hard-filter-threshold)
   and Issue #13's scope notes — real-data threshold validation is tracked
   separately, under Issue #1's `#I`);
 - the panel is ready for GS model training without further QC (MAF
