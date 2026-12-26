@@ -274,7 +274,7 @@ outside this repository's working tree; `.gitignore` already excludes `*.fastq.g
 committed from this run are this document and
 [`docs/real_cohort_e2e_run_manifest.json`](real_cohort_e2e_run_manifest.json) -- both
 contain only checksums, counts, parameters, and pinned container references, never sequence
-data itself. No customer data, former-employer data, or credentials were used or produced;
+data itself. No externally supplied private data, former-employer data, or credentials were used or produced;
 this run used only the same public BioProject already documented in README, downloaded
 directly from ENA's public FTP mirror.
 
@@ -294,5 +294,5 @@ directly from ENA's public FTP mirror.
       `bin/build_run_manifest.py` output).
 - [x] Wall time, peak memory, and storage usage are recorded from real measurements
       (`-with-trace`, `du`, `df`), not estimated.
-- [x] No raw data or customer/private information is included in this repository's Git
+- [x] No raw data or externally supplied/private information is included in this repository's Git
       history.

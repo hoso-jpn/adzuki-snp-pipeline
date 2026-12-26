@@ -29,7 +29,7 @@ must be regenerated from FASTA; renaming its files does not validate it.
 The manifest is an attestation from a trusted, controlled build, not a
 cryptographic signature or proof obtained by decoding the BWA index. An
 intentionally forged manifest is outside this accidental-substitution check.
-Do not bless arbitrary customer indexes by writing new hashes into a JSON
+Do not bless arbitrary externally supplied indexes by writing new hashes into a JSON
 file. Verify the build's provenance or regenerate the indexes.
 
 The assembly accession/name is descriptive metadata. The FASTA and bundle
@@ -49,4 +49,4 @@ that a wrong M5 never reaches mapping/calling. Run it with:
 nf-test test tests/modules/validate_reference_bundle.nf.test tests/pipeline/adzuki_snp_pipeline.nf.test --tag issue68_reference_bundle --profile test,docker
 ```
 
-This change does not establish variant accuracy or a commercial SLA.
+This change does not establish variant accuracy or a service-level guarantee.

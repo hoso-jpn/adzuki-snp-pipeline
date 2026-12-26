@@ -10,7 +10,7 @@ it does not double memory on an OOM retry beyond the reviewed launch budget.
 This is an implementation change, not a completed real-scale validation.
 The public 20-sample E2E and 51-sample targeted evidence in #45 are historical
 observations. The new DAG's 51-sample replay, production resource measurements
-and commercial SLA are **not established** by those earlier observations.
+and any service-level guarantee are **not established** by those earlier observations.
 The 327-sample decision remains **NO-GO**.
 
 ## Before reads are processed
@@ -31,7 +31,7 @@ trimming and mapping cannot start until that plan is eligible.
   read-group metadata summary, and budgets. Equal input size is not equal input
   identity; swapping or changing FASTQ content invalidates an earlier review.
   Fill the generated `review_template` with reviewer/rationale after assessing
-  the plan. This is not an accuracy or customer-release approval.
+  the plan. This is not an accuracy approval or an approval to release results.
 - Input FASTQs above 207,358,941,216 bytes also require that review, even if
   storage is available. This is the observed 51-sample input size in
   `docs/evidence/issue45/host_and_generation_observed.json`, not a guarantee
