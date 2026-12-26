@@ -2,7 +2,7 @@
 
 ## 目的と出力
 
-MultiQC統合は、親Issue #1からP1 follow-upのIssue #38として切り出したQC review usability機能です。
+MultiQC統合は、親Issue #1からP1 follow-upのIssue #38として切り出したQC review usability機能です（PR #40で統合）。
 variant calling、hard filtering、variant accounting、GS panelのscientific semanticsは変更しません。
 
 実行ごとに`${outdir}/qc/multiqc/`へ次をpublishします。
@@ -79,6 +79,8 @@ nf-testは`multiqc_data/multiqc_data.json`の公開された安定subsetをparse
 - raw/trimmed、R1/R2、全read-group sample IDの集合
 - sourceが`/multiqc/input/`配下のallowlisted QC reportだけであること
 - project/output/work/tmpのabsolute pathがJSON、source provenance、logへ漏れないこと
+
+single-sample / single-read-group境界もreal workflow lineageを通るnf-testで検証しています。
 
 byte-stable contractはtracked config、source naming rule、module allowlist、上記semantic subsetです。
 HTML、生成日時、runtime metadata、MultiQC log、plot representationはbyte-stableではなく、golden
