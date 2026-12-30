@@ -13,7 +13,7 @@ in as real evidence becomes available, not written in advance of the run they de
 
 Determine, from real execution evidence (not extrapolation from Issue #26's 5-sample
 baseline alone), whether 20-30 real samples is an operationally viable next step for
-commissioned analysis on `seedcore-01`, and update Issue #30's **CONDITIONAL GO** decision
+real-cohort analysis on `seedcore-01`, and update Issue #30's **CONDITIONAL GO** decision
 accordingly.
 
 ## Prerequisites confirmed before any real-data work (Stage 0)
@@ -533,7 +533,7 @@ Issue decides differently.
 
 ## Final operational decision: **CONDITIONAL GO**
 
-For 20-30 real samples as a commissioned-analysis scale on `seedcore-01`, using this exact
+For 20-30 real samples as a real-cohort analysis scale on `seedcore-01`, using this exact
 pipeline configuration and reference:
 
 **What GO means here**: at 20 samples specifically, every resource blocker actually found by
@@ -551,7 +551,7 @@ increase, not a fixed formula). Treating the current (post-20-sample-fix) budget
 for a future 25-30 sample run without re-measurement would repeat exactly the mistake this
 Issue twice caught and fixed.
 
-**Conditions for treating 20-30 samples as GO in a future commissioned engagement:**
+**Conditions for treating 20-30 samples as GO in a future real-cohort run:**
 
 1. Before running any real cohort at a sample count not already measured here (i.e. not
    exactly 10 or 20), re-run the isolated true-peak-RSS benchmark for

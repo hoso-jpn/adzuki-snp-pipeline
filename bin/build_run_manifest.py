@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a whole-run reproducibility manifest for a completed pipeline execution.
 
-Issue #26: a commissioned delivery needs more than the GS panel's own
+Issue #26: a full analysis run needs more than the GS panel's own
 manifest (`build_gs_panel_manifest.py`, scoped to `gs_panel/` artifacts
 alone) -- it needs one record covering the whole run: which samples,
 which reference, which container/tool versions, which Nextflow
