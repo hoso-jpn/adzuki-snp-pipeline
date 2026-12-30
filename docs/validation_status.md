@@ -78,7 +78,7 @@ production設定は変更していません。
 
 Issue #46のreal-cohort calibrationは、事前定義した探索scenarioと再現可能な集計手順を[`hard_filter_threshold_calibration.md`](hard_filter_threshold_calibration.md)に固定しています。20検体artifactの実測結果とdecision recordは#46 / PR #60で記録済みです。判断はKEEPで、default thresholdは変更していません。
 
-### 変異品質の根拠と納品可能範囲 (Issue #65)
+### 変異品質の根拠と結果を提供できる範囲 (Issue #65)
 
 *Vigna angularis*にはindependent truth setが見つからず、実データについてprecision/recall等の精度は主張しません。
 次の3つを、GCF_016808095.1上の領域別に機械可読で記録しています。

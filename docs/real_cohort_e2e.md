@@ -4,8 +4,8 @@ This document records Issue #26: a real, multi-sample, public-data end-to-end ru
 full pipeline on `seedcore-01` -- public WGS FASTQ -> QC/trimming -> mapping/duplicate
 marking -> per-sample gVCF -> GenomicsDBImport/Joint Genotyping -> cohort VCF -> hard
 filtering/PASS extraction -> variant QC -> GS panel -- together with the reproducibility
-evidence (checksums, tool versions, parameters, resource usage) a commissioned delivery
-would need. Issues #8 (mapping hardening) and #11 (Joint Genotyping scale hardening) are
+evidence (checksums, tool versions, parameters, resource usage) a reproducible
+run record would need. Issues #8 (mapping hardening) and #11 (Joint Genotyping scale hardening) are
 both closed and merged into `main` before this work began; this Issue does not re-implement
 either.
 
