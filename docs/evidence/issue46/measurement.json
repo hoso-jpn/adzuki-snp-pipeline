@@ -82,7 +82,7 @@
     "No threshold or production parameter changes.",
     "Host swap-used delta and swap-out delta zero; SNP run observed 12 KiB of host swap-in, not attributable to this process."
   ],
-  "measurement_host": "seedcore-01",
+  "measurement_host": "validation-host",
   "python_version": "3.12.3",
   "results": [
     {

@@ -3,7 +3,7 @@
   "observed_at": "2026-09-14",
   "purpose": "observed inputs to the 327-sample projection that are not already in committed evidence; values are copied from private records and host readings, not modelled",
   "host": {
-    "name": "seedcore-01",
+    "name": "validation-host",
     "logical_cpus": 32,
     "memory_total_bytes": 132607356928,
     "benchmark_launch_memory_gate_bytes": 118111600640,

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Issue #65 sequence-derived region assets on GCF_016808095.1 (as run on seedcore-01, host python3).
+# Issue #65 sequence-derived region assets on GCF_016808095.1 (as run on validation-host, host python3).
 set -euo pipefail
 W=/data/adzuki-issue45-20260910/issue65-callable-region-20260915
 REF=/data/adzuki-issue45-20260910/runs/issue45-51gvcf-20260910-200521/reference/GCF_016808095.1_ASM1680809v1_genomic.fna

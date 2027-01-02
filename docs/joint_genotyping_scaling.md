@@ -10,8 +10,8 @@ evidence or a single real accession on a single machine.
 
 ## Real-data observation that motivated this Issue
 
-Issue #8 Phase 5 left a real pipeline run going on `seedcore-01`
-(`RUN_ROOT=/home/yusuke-hosokawa/scratch/adzuki-snp-pipeline-profile/phase5-2026-08-23`)
+Issue #8 Phase 5 left a real pipeline run going on `validation-host`
+(`RUN_ROOT=$HOME/scratch/adzuki-snp-pipeline-profile/phase5-2026-08-23`)
 against the real Longxiaodou 4 reference (`GCF_016808095.1`) and a real WGS accession
 (`SRR29909135`). `GATK_HAPLOTYPECALLER` completed successfully (40m46s, peak RSS 10.7 GB),
 producing a real ~1.1 GB gVCF and its `.tbi` index. The run then **failed** at
@@ -181,7 +181,7 @@ Reused the exact real gVCF/index already produced by `GATK_HAPLOTYPECALLER` in t
 Phase 5 run above -- the FASTQ -> mapping -> HaplotypeCaller sequence (which took over 40
 minutes for HaplotypeCaller alone) was **not** re-run. Provenance:
 
-- Source: `seedcore-01`,
+- Source: `validation-host`,
   `.../phase5-2026-08-23/work/f6/3e0f78230d6c69394ad78d714824af/SRR29909135.g.vcf.gz{,.tbi}`
 - Copied to a dedicated, checksummed location:
   `.../issue11-genomicsdb-smoke-2026-08-23/gvcf/` and `.../reference/`, with
@@ -191,7 +191,7 @@ minutes for HaplotypeCaller alone) was **not** re-run. Provenance:
 
 Using the new `GATK_GENOMICSDBIMPORT` code directly (an ad-hoc, uncommitted nf-test module
 test -- not part of this repository's permanent suite, since it depends on a real-data path
-that exists only on `seedcore-01`), this single real gVCF/index pair (exactly the scenario
+that exists only on `validation-host`), this single real gVCF/index pair (exactly the scenario
 that broke the original run: one sample resolving to a scalar, not a `List`) was imported
 successfully for two real contigs:
 
@@ -246,7 +246,7 @@ were downloaded to explore them:
 
 ## Baseline and full regression
 
-Re-established on `seedcore-01` (docker/nextflow/nf-test are not available on the
+Re-established on `validation-host` (docker/nextflow/nf-test are not available on the
 development machine used for this Issue) against `main` at commit `92743ec` (PR #27's
 merge commit) before any Issue #11 change:
 

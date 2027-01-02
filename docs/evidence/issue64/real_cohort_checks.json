@@ -2,7 +2,7 @@
   "schema_version": 1,
   "issue": 64,
   "measured_on": "2026-09-15",
-  "host": "seedcore-01",
+  "host": "validation-host",
   "lineage": {
     "joint_callset": {
       "source": "Issue #45 suite E1 gathered cohort.raw.vcf.gz (51 samples, per-contig plan, record-identical to the production baseline E0)",

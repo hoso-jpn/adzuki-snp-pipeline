@@ -2,7 +2,7 @@
   "address_space_limit_bytes": 30064771072,
   "host": {
     "cpu": "AMD Ryzen 7 5825U",
-    "kernel": "Linux 7.0.0-31-generic",
+    "kernel": "Linux (version redacted)",
     "logical_cpus": 16,
     "ram_gib_approx": 46
   },
@@ -10,7 +10,7 @@
     "Wall times include concurrent nf-test load; no controlled speedup claim.",
     "Old 10-sample host swap-used increased 4096 bytes; all other swap-used deltas zero.",
     "Host counters cannot attribute swap to this process.",
-    "Old/new direct comparison ran on local review host; new SNP and indel replays also ran on seedcore-01.",
+    "Old/new direct comparison ran on local review host; new SNP and indel replays also ran on validation-host.",
     "Production resource allocations and thresholds unchanged."
   ],
   "measurement_host": "local-review-host",

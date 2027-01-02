@@ -22,7 +22,7 @@ genotypes, and no threshold is adopted as a default.
 - **Branch code**: `2f5ca34` for the builds and the sensitivity grid, and
   `393d325` for the verifier and manifest re-check after review. Production
   masking code is identical at both. Everything ran in the pinned
-  `python:3.12` and `bcftools:1.24` containers on seedcore-01, one step at a
+  `python:3.12` and `bcftools:1.24` containers on validation-host, one step at a
   time.
 - **Inputs never modified**: the PASS VCF's SHA256 was `f1ab1c3a…` before
   and after all checks.

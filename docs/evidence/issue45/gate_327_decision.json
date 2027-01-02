@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "decision_subject": "Starting a full 327-sample run on seedcore-01",
+  "decision_subject": "Starting a full 327-sample run on validation-host",
   "decided_on": "2026-09-14",
   "verdict": "NO-GO",
   "inputs": [
@@ -74,6 +74,6 @@
     "measured_sample_counts": [13, 26, 51],
     "reference_accession": "GCF_016808095.1",
     "gatk_version": "4.6.2.0",
-    "host": "seedcore-01"
+    "host": "validation-host"
   }
 }

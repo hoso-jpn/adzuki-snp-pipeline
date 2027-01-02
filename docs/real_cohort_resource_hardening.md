@@ -9,8 +9,8 @@ Genotyping sequence -- every benchmark below reuses real files Issue #26 already
 
 ## Issue #26 baseline (re-confirmed from real trace/logs, not just docs)
 
-Read directly from `seedcore-01`'s still-intact
-`/home/yusuke-hosokawa/scratch/adzuki-snp-pipeline-profile/issue26-cohort-2026-08-23/metrics/trace.txt`
+Read directly from `validation-host`'s still-intact
+`$HOME/scratch/adzuki-snp-pipeline-profile/issue26-cohort-2026-08-23/metrics/trace.txt`
 (not only `docs/real_cohort_e2e.md`'s own summary of it), confirming the two real risks this
 Issue addresses:
 
@@ -226,7 +226,7 @@ from a real positive-headroom benchmark specifically so a normal 5-sample-scale 
 succeeds on attempt 1, rather than depending on the retry to reach a value that works. The
 retry remains as a genuine safety net (e.g. for a future cohort whose record counts exceed
 this benchmark's), not because this Issue expects to need it in normal operation. No
-`maxRetries` increase or unbounded memory escalation was introduced (Seedcore-01 has 123
+`maxRetries` increase or unbounded memory escalation was introduced (validation-host has 123
 GiB total; an unbounded `task.attempt` scaling policy was rejected as unnecessary and
 unsafe at this host's real capacity).
 
@@ -339,7 +339,7 @@ real evidence). It is recorded as a real, unresolved consideration for whoever e
   evidence-based sizing. Static per-label allocation plus the existing retry mechanism is
   the appropriate level of sophistication until more scale points exist.
 - **Increasing `maxRetries` or using unbounded `task.attempt` memory escalation**: rejected
-  -- Seedcore-01's real capacity (123 GiB) bounds what is sane regardless of formula, and
+  -- validation-host's real capacity (123 GiB) bounds what is sane regardless of formula, and
   an escalating-forever retry hides a real sizing problem rather than surfacing it.
 
 ## Storage (unchanged from Issue #26, reference only)
