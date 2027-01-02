@@ -221,7 +221,7 @@
       "fastq_bytes_source": "sum of published fastq_bytes in cohort_selection.json"
     },
     "host": {
-      "name": "seedcore-01",
+      "name": "validation-host",
       "logical_cpus": 32,
       "memory_total_bytes": 132607356928,
       "benchmark_launch_memory_gate_bytes": 118111600640,

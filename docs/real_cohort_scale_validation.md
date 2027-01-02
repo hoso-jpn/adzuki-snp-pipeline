@@ -13,14 +13,14 @@ in as real evidence becomes available, not written in advance of the run they de
 
 Determine, from real execution evidence (not extrapolation from Issue #26's 5-sample
 baseline alone), whether 20-30 real samples is an operationally viable next step for
-real-cohort analysis on `seedcore-01`, and update Issue #30's **CONDITIONAL GO** decision
+real-cohort analysis on `validation-host`, and update Issue #30's **CONDITIONAL GO** decision
 accordingly.
 
 ## Prerequisites confirmed before any real-data work (Stage 0)
 
 - PR #29 (Issue #26) and PR #31 (Issue #30) merged into `main`; PR #32 (a follow-up
   comment-only fix) also merged. Issues #26 and #30 both closed.
-- Working tree re-synced to `main` at `a3fe83e` on both the local checkout and `seedcore-01`.
+- Working tree re-synced to `main` at `a3fe83e` on both the local checkout and `validation-host`.
 - Baseline regression re-measured fresh on this exact commit (not reused from Issue #30's
   own baseline numbers):
 
@@ -40,14 +40,14 @@ accordingly.
 
 ## Environment (measured fresh, not reused from Issue #26/#30's own measurements)
 
-Measured 2026-08-25, on host `seedcore-01`:
+Measured 2026-08-25, on host `validation-host`:
 
 - Hardware Vendor **ASUS**, Hardware Model **ROG STRIX X870-F GAMING WIFI** -- identical to
   Issue #26/#30's own independently measured identity, confirming this is genuinely the same
   physical machine.
 - CPU: AMD Ryzen 9 9950X3D (32 logical CPUs / 16 cores, SMT2).
 - RAM: 123 GiB total, 15 GiB swap; 110 GiB available at measurement time.
-- OS: Ubuntu 24.04.4 LTS, kernel 6.8.0-136-generic.
+- OS: Ubuntu 24.04.4 LTS.
 - GPU: an NVIDIA GeForce RTX 5090 is physically present (`nvidia-smi -L`), but is **not**
   used anywhere in this run -- every tool in this pipeline runs CPU-only.
 - Docker: Server Version 29.7.2.
@@ -85,7 +85,7 @@ real scheduling/contention is exactly what Stage 1 measures below, not assumed.
 
 ## Existing 5-sample provenance (re-confirmed, not re-generated)
 
-Re-verified against Issue #26's own artifacts on `seedcore-01`
+Re-verified against Issue #26's own artifacts on `validation-host`
 (`issue26-cohort-2026-08-23/input/`), read-only (nothing moved, renamed, or deleted):
 
 | Run | BioSample | Bytes (R1+R2) | Published MD5 | Result |
@@ -426,7 +426,7 @@ after this second fix.
 ### Review follow-up: 72 GiB CLASSIFY replay
 
 PR review identified that the global retry contract would turn the 72 GiB first attempt
-into a 144 GiB retry, beyond Seedcore-01's 123 GiB physical-RAM envelope. The production
+into a 144 GiB retry, beyond validation-host's 123 GiB physical-RAM envelope. The production
 contract was therefore changed to fixed 72 GiB, `errorStrategy = 'terminate'`, and
 `maxRetries = 0`. OOM is now a signal to preserve the evidence and re-benchmark that
 cohort scale, rather than to push through via a host-unsafe retry.
@@ -533,7 +533,7 @@ Issue decides differently.
 
 ## Final operational decision: **CONDITIONAL GO**
 
-For 20-30 real samples as a real-cohort analysis scale on `seedcore-01`, using this exact
+For 20-30 real samples as a real-cohort analysis scale on `validation-host`, using this exact
 pipeline configuration and reference:
 
 **What GO means here**: at 20 samples specifically, every resource blocker actually found by
@@ -566,7 +566,7 @@ Issue twice caught and fixed.
    above 50 samples must treat GenomicsDBImport's batching behavior as unvalidated, not
    assumed safe by extension of this Issue's own findings.
 4. This evidence is specific to this reference (Longxiaodou 4), this pipeline configuration,
-   and this physical host (`seedcore-01`, 32 logical CPUs / 123 GiB RAM); it does not
+   and this physical host (`validation-host`, 32 logical CPUs / 123 GiB RAM); it does not
    transfer to a different machine or dataset without its own re-verification.
 5. 30-sample scale itself was never executed; treat any claim about 30-sample behavior as
    inferred from the 20-sample trend, not measured.

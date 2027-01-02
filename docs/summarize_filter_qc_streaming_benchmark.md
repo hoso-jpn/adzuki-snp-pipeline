@@ -30,11 +30,11 @@ Before use, the run manifests were checked byte-for-byte against the committed
 order, raw VCF manifest checksums, filtered record counts and GATK 4.6.2.0 headers
 were independently verified. The source Nextflow version is 26.04.6.
 Full sample accessions and reference/input checksums are in
-[`seedcore_replay.json`](evidence/issue43/seedcore_replay.json).
+[`validation_host_replay.json`](evidence/issue43/validation_host_replay.json).
 
 ## Measurement design
 
-seedcore-01 had only about 3 GiB available RAM at preflight. Its unrelated workload
+validation-host had only about 3 GiB available RAM at preflight. Its unrelated workload
 was left intact. All four verified SNP/indel VCFs were replayed through the new
 script there, under a 512 MiB address-space limit; the actual RSS was about 16 MiB.
 The old implementation was not launched on this memory-constrained host.
@@ -49,7 +49,7 @@ new code is the reviewed streaming implementation at `b221ba8` (full SHA and scr
 checksums are recorded in the JSON). This measures Python RSS, not Docker CLI RSS.
 
 Local nf-test runs were also active. Wall times are observations under that load,
-not a controlled throughput claim; do not compare local and seedcore wall times
+not a controlled throughput claim; do not compare local and validation-host wall times
 as a speed ratio. Host swap-used and swap-in/out counters are recorded before and
 after each run; these are host counters, not exclusively attributable to the CLI.
 
@@ -77,7 +77,7 @@ claiming that it proves swap-free isolation. All other paired swap-used deltas
 were zero. Exact start/end counters and output checksums are in
 [`local_comparison.json`](evidence/issue43/local_comparison.json).
 
-## seedcore-01 confirmation
+## validation-host confirmation
 
 | Samples | Type | Records | New RSS (MiB) | Wall (s) | Swap-used delta (bytes) |
 | --- | --- | ---: | ---: | ---: | ---: |

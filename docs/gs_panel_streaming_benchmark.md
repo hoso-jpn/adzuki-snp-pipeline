@@ -5,7 +5,7 @@
 This document records the bounded-memory rewrite of `bin/build_gs_panel.py`
 (Issue #44), measured two ways:
 
-1. **A real-cohort replay on `seedcore-01`** against Issue #33's already-produced
+1. **A real-cohort replay on `validation-host`** against Issue #33's already-produced
    10- and 20-sample GS PASS VCFs — the acceptance evidence for this Issue. See
    "Real cohort replay" below.
 2. **A synthetic scaling benchmark** run earlier on a different machine, which
@@ -24,12 +24,12 @@ unchanged afterwards).
 
 
 The synthetic runs below were measured 2026-09-05 on host `a5-pro`, which is
-not `seedcore-01`; their absolute wall times are not comparable with the real
+not `validation-host`; their absolute wall times are not comparable with the real
 replay's:
 
 - CPU: AMD Ryzen 7 5825U, 16 logical CPUs.
 - RAM: 46 GiB total, 7 GiB swap; 32 GiB available at measurement time.
-- OS: Ubuntu 24.04.4 LTS, kernel 7.0.0-30-generic.
+- OS: Ubuntu 24.04.4 LTS.
 - Storage: `/` on `/dev/nvme0n1p2`, 3.6 TB total, 3.0 TB available.
 - Host Python 3.12.3, zlib 1.3. Docker Server 29.8.0.
 - Pinned production image
@@ -172,9 +172,9 @@ panel_status                    populated
 
 The same check passed at 250,000 x 20.
 
-## Real cohort replay on seedcore-01
+## Real cohort replay on validation-host
 
-Issue #44's acceptance evidence. Run 2026-09-05 on `seedcore-01` — the same
+Issue #44's acceptance evidence. Run 2026-09-05 on `validation-host` — the same
 machine that produced Issue #33's cohorts — against those cohorts' existing
 `cohort_gs.snp.pass.vcf.gz` artifacts, used strictly read-only.
 
@@ -315,9 +315,9 @@ different program: 4,872,896 KiB (4.65 GiB) / 49.78 s at 10 samples, 5,716,324 K
 
 ### Environment
 
-- Host `seedcore-01`: ASUS ROG STRIX X870-F GAMING WIFI, AMD Ryzen 9 9950X3D
+- Host `validation-host`: ASUS ROG STRIX X870-F GAMING WIFI, AMD Ryzen 9 9950X3D
   (32 logical CPUs), 123 GiB RAM, 15 GiB swap, NVIDIA RTX 5090 present but unused.
-- Ubuntu 24.04.4 LTS, kernel 6.8.0-136-generic, host Python 3.12.3.
+- Ubuntu 24.04.4 LTS, host Python 3.12.3.
 - Builders were run as host Python, not in the task container, so these are
   Python-RSS figures for the script itself.
 

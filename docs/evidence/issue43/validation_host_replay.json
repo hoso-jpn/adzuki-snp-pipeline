@@ -1,7 +1,7 @@
 {
   "address_space_limit_bytes": 536870912,
   "analysis_commit": "b221ba82635059f2e8172e5f2d164b5c90360414",
-  "measurement_host": "seedcore-01",
+  "measurement_host": "validation-host",
   "python_version": "3.12.3",
   "results": [
     {

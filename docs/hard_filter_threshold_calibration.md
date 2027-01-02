@@ -99,7 +99,7 @@ QUALの最小値は両typeとも30で、このartifact上の`QUAL < 30`は0件�
 [indel sensitivity](evidence/issue46/indel.threshold_sensitivity.tsv)が正本です。
 各histogram合計がpresent、present + missingがtotalに一致し、lenient ≤ current ≤ stringentを確認しました。
 
-解析はseedcore-01 / Python 3.12.3でSNP 99.19秒・22.25 MiB RSS、indel 15.08秒・21.97 MiB RSS。
+解析はvalidation-host / Python 3.12.3でSNP 99.19秒・22.25 MiB RSS、indel 15.08秒・21.97 MiB RSS。
 host swap-used増分とswap-out増分は両方0でした。SNP中のhost swap-inは12 KiBであり、
 host全体のカウンタのためこのprocessへの帰属はできません。
 

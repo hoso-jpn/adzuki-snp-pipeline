@@ -35,7 +35,7 @@ synthetic fixtureでCIを自動化し、アズキの公開WGSでは5→10→20�
 
 ### 5 samples — Issue #26
 
-公開WGS 5検体をSeedcore-01でFASTQからGS panelまでE2E実行しました。wall time、resource、storage、variant accounting、input/reference/container checksumを記録しています。
+公開WGS 5検体をvalidation-hostでFASTQからGS panelまでE2E実行しました。wall time、resource、storage、variant accounting、input/reference/container checksumを記録しています。
 
 - [`real_cohort_e2e.md`](real_cohort_e2e.md)
 - [`real_cohort_e2e_run_manifest.json`](real_cohort_e2e_run_manifest.json)

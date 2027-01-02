@@ -10,7 +10,7 @@ dataset -- not a performance guarantee, not a production SLA, and not a validati
 
 ## Measurement date and machine identity
 
-- Measured: 2026-08-23 (JST), on host `seedcore-01`.
+- Measured: 2026-08-23 (JST), on host `validation-host`.
 - Hardware identity was confirmed with `hostnamectl` before any measurement was recorded,
   per this repository's own standing rule that a hostname alone is not sufficient identity
   evidence: Hardware Vendor **ASUS**, Hardware Model **ROG STRIX X870-F GAMING WIFI**. This
@@ -18,7 +18,7 @@ dataset -- not a performance guarantee, not a production SLA, and not a validati
   project's history; no value in this document is carried over from a different machine.
 - CPU: AMD Ryzen 9 9950X3D (32 logical CPUs).
 - RAM: 123 GiB total, 15 GiB swap.
-- OS: Ubuntu 24.04.4 LTS, kernel 6.8.0-136-generic.
+- OS: Ubuntu 24.04.4 LTS.
 - GPU: an NVIDIA GeForce RTX 5090 is physically present (confirmed via `nvidia-smi -L`),
   but **is not used anywhere in this measurement**. `bwa-mem2`, `samtools sort`, and every
   other tool in this pipeline's mapping path run CPU-only; the GPU's presence on this host

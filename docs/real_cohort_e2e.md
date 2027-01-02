@@ -1,7 +1,7 @@
 # Real cohort end-to-end validation (Issue #26)
 
 This document records Issue #26: a real, multi-sample, public-data end-to-end run of the
-full pipeline on `seedcore-01` -- public WGS FASTQ -> QC/trimming -> mapping/duplicate
+full pipeline on `validation-host` -- public WGS FASTQ -> QC/trimming -> mapping/duplicate
 marking -> per-sample gVCF -> GenomicsDBImport/Joint Genotyping -> cohort VCF -> hard
 filtering/PASS extraction -> variant QC -> GS panel -- together with the reproducibility
 evidence (checksums, tool versions, parameters, resource usage) a reproducible
@@ -16,7 +16,7 @@ without attempting it.
 
 ## Environment (measured fresh, not reused from Issue #8)
 
-Measured 2026-08-23 23:40 JST, on host `seedcore-01`, via `hostnamectl`/`nproc`/`free`/
+Measured 2026-08-23 23:40 JST, on host `validation-host`, via `hostnamectl`/`nproc`/`free`/
 `nvidia-smi`/`df` run directly for this Issue (not copied from
 `docs/mapping_real_reference_profile.md`'s Issue #8 Phase 5 measurement, even though it
 happens to be the same physical host -- confirmed by comparing Hardware Vendor/Model below
@@ -28,7 +28,7 @@ sufficient identity evidence):
   genuinely the same machine, not merely a value copied across documents.
 - CPU: AMD Ryzen 9 9950X3D (32 logical CPUs).
 - RAM: 123 GiB total, 15 GiB swap; 111 GiB available at measurement time.
-- OS: Ubuntu 24.04.4 LTS, kernel 6.8.0-136-generic.
+- OS: Ubuntu 24.04.4 LTS.
 - GPU: an NVIDIA GeForce RTX 5090 is physically present (`nvidia-smi -L`), but is **not**
   used anywhere in this run. Every tool in this pipeline runs CPU-only; no GPU acceleration
   (Parabricks or otherwise) is used, benchmarked, or claimed here -- Issue #26 explicitly
@@ -65,7 +65,7 @@ Five real public WGS accessions, all from BioProject
 of 327 accessions [of *Vigna angularis*]"), the same publicly accessible, already-documented
 study `SRR29909135` (Issue #8 Phase 5) comes from -- so no new data-access/licensing
 question is introduced by this Issue. `SRR29909135` is reused directly (its FASTQ and
-checksums from Issue #8 Phase 5 are still present on `seedcore-01`); the other four are the
+checksums from Issue #8 Phase 5 are still present on `validation-host`); the other four are the
 smallest remaining WGS (not RAD-Seq -- the same BioProject also has 357 RAD-Seq runs from a
 companion DArT-seq study, out of scope here as documented in README) runs in the project,
 chosen to keep real download/runtime/storage manageable for a validation exercise:
@@ -268,7 +268,7 @@ Based on this run's real measurements, not attempted here (Issue #26 explicitly 
 ## Data handling
 
 No raw FASTQ, BAM, intermediate VCF, or the reference FASTA/BWA index is committed to this
-repository. Everything for this run lives under a scratch directory on `seedcore-01`,
+repository. Everything for this run lives under a scratch directory on `validation-host`,
 outside this repository's working tree; `.gitignore` already excludes `*.fastq.gz`,
 `*.bam`, `*.bai`, `*.vcf.gz`, `*.tbi`, `*.fna*`, `work/`, and `results/`. The only artifacts
 committed from this run are this document and
@@ -280,7 +280,7 @@ directly from ENA's public FTP mirror.
 
 ## Completion criteria (Issue #26)
 
-- [x] Seedcore-01's real environment and measurement timestamp confirmed (see Environment
+- [x] validation-host's real environment and measurement timestamp confirmed (see Environment
       above) -- measured fresh for this Issue, cross-checked against Issue #8 Phase 5's
       independent measurement of the same physical host.
 - [x] A 3-5 sample cohort completed reproducibly: exit 0, every task either succeeded

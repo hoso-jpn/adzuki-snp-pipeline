@@ -2,7 +2,7 @@
 
 ## Scope and controls
 
-Formal targeted replays ran on `seedcore-01` on 2026-08-27 against the detached,
+Formal targeted replays ran on `validation-host` on 2026-08-27 against the detached,
 clean benchmark worktree at implementation SHA
 `70ae4d638574043e858a6f3b94082a6d5fb767be`. Production's exact Python image was used:
 `python:3.12@sha256:dd4fe98ab39f91e936f8e7e7a65a3ce59ecfb11e32f9a125b3132779920ba7f7`.

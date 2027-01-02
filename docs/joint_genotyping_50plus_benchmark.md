@@ -151,7 +151,7 @@ staging修正と、mount範囲を限定した回帰を追加しました。新ru
 
 ## Earlier inventory, before download authorization
 
-`seedcore-01`の既知の公開cohort保管領域（Issues #11/#26/#33/#35）、pipeline checkouts、
+`validation-host`の既知の公開cohort保管領域（Issues #11/#26/#33/#35）、pipeline checkouts、
 Issue #44 replay、data volumeのdirectory一覧を調査しました。既存run metadataから退避済みの
 Issue #33 artifactを発見しましたが、公開gVCFのheaderで確認できたユニーク検体は20です。
 5/10/20検体runの重複は追加sampleとして数えていません。詳細は

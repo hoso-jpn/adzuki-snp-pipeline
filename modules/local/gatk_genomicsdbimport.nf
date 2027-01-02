@@ -1,5 +1,5 @@
 // Issue #11: two independent fixes, both found from the same real-data
-// evidence (Issue #8 Phase 5's Seedcore-01 run of a single SRR29909135
+// evidence (Issue #8 Phase 5's validation-host run of a single SRR29909135
 // gVCF against the real Longxiaodou 4 reference, which failed here).
 //
 // 1. List-safety: Nextflow's `path` input qualifier silently unwraps a

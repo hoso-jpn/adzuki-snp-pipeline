@@ -502,7 +502,7 @@ side.
 
 ## 13. Reproducibility
 
-The run scripts used on seedcore-01 live under [`benchmarks/issue65/run/`](../benchmarks/issue65/run/).
+The run scripts used on validation-host live under [`benchmarks/issue65/run/`](../benchmarks/issue65/run/).
 Each script pins its container images by digest and records input and output
 SHA256. Re-running from the recorded inputs is:
 
@@ -539,7 +539,7 @@ Determinism checks:
 - Unit tests assert identical records, denominators, membership and region
   hashes on re-runs.
 
-Large intermediates (BAMs, VCFs, BEDs, depth stream) stay on seedcore-01 and
+Large intermediates (BAMs, VCFs, BEDs, depth stream) stay on validation-host and
 are identified by SHA256. Issue #45 and #64 evidence was read, never modified.
 
 ## 14. Limitations
